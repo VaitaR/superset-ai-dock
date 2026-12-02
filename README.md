@@ -1,5 +1,7 @@
 # superset-ai-dock
 
+Article (Ru) - [AI Agents inside Superset](https://habr.com/ru/articles/1112936/)
+
 An open-source analytics agent ([nao](https://github.com/getnao/nao)) embedded as an "Ask the agent"
 chat dock inside an Apache Superset dashboard. Superset 6.1.0 runs in Docker with its example data;
 nao runs from a pinned upstream commit plus a four-patch series.
