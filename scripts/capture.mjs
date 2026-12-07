@@ -61,11 +61,13 @@ await page.keyboard.type(question, { delay: 40 });
 await page.keyboard.press('Enter');
 mark('question sent');
 
-// Done when the assistant text stops changing for 6 s after the first non-empty reply.
+// Done when the text stops changing for 6 s and no busy marker is on screen: nao pauses
+// between tool calls for longer than 6 s, so stability alone cuts the answer mid-run.
 const body = frame.locator('body');
 let last = '';
 let stableSince = Date.now();
-const deadline = Date.now() + 120000;
+const deadline = Date.now() + 240000;
+const busy = /Crunching|Thinking|Planning|Running \d+ quer|Queue a follow-up/;
 const baseline = (await body.innerText()).length;
 while (Date.now() < deadline) {
 	await page.waitForTimeout(1000);
@@ -73,9 +75,11 @@ while (Date.now() < deadline) {
 	if (text !== last) {
 		last = text;
 		stableSince = Date.now();
-	} else if (text.length > baseline + 200 && Date.now() - stableSince > 6000) break;
+	} else if (text.length > baseline + 200 && !busy.test(text) && Date.now() - stableSince > 6000) break;
 }
 if (last.length <= baseline + 200) throw new Error('no answer appeared in the dock');
+// Keeps a few seconds of the finished answer in the recording for the GIF's tail.
+await page.waitForTimeout(4000);
 await page.screenshot({ path: path.join(MEDIA, 'dock-answer.png') });
 mark('answer screenshot');
 fs.writeFileSync(path.join(ROOT, '.work', 'answer.txt'), last);
