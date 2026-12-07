@@ -1,6 +1,7 @@
 // Screenshots and a short video of the dock: collapsed, expanded, one question answered.
 //   PW_DIR=<dir with playwright-core installed> node scripts/capture.mjs [dashboardId] [question]
 // Writes to media/ (gitignored). A step that fails stops the run: nothing is faked.
+// Turning the recording into a GIF: docs/recording.md.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
