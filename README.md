@@ -1,10 +1,26 @@
 # superset-ai-dock
 
-Article (Ru) - [AI Agents inside Superset](https://habr.com/ru/articles/1112936/)
+Ask an AI data agent about the dashboard you are looking at, without leaving Apache Superset.
 
-An open-source analytics agent ([nao](https://github.com/getnao/nao)) embedded as an "Ask the agent"
-chat dock inside an Apache Superset dashboard. Superset 6.1.0 runs in Docker with its example data;
-nao runs from a pinned upstream commit plus a four-patch series.
+![A Superset dashboard: the user opens the agent chat in the corner and asks what the dashboard shows](docs/dock-demo.gif)
+
+An "Ask the agent" button in the corner of a dashboard opens the chat of an open-source data agent
+([nao](https://github.com/getnao/nao)) in an iframe. The agent gets the dashboard's id and reads
+that dashboard's description, exported from the Superset REST API: its charts, their datasets
+(with the SQL of virtual ones) and its filters. So "why did revenue jump here?" needs no
+explanation of which dashboard "here" is.
+
+- **Stock Superset, no fork or plugin:** two settings in `superset_config.py`, one Markdown
+  component with an `<iframe>`, and the dashboard's CSS. Tested on 6.1.0; the sanitizer settings
+  it relies on exist since 2.0.1.
+- **Agent side:** four patches for nao add a compact `/embed/chat` page, a `frame-ancestors`
+  header and the dashboard id in the conversation context. Another agent can take nao's place if
+  it serves a chat page that can be framed and passes the dashboard id on to the model.
+- **One-command demo:** `./up.sh` starts Superset with its example data, builds the patched nao,
+  exports the dashboard context and adds the chat panel to the Sales Dashboard.
+
+Write-up with the design choices and the alternatives considered:
+[Habr, in Russian](https://habr.com/ru/articles/1112936/).
 
 ## Run
 
@@ -20,6 +36,13 @@ The dock reuses that session. Stop with `docker compose -f superset/docker-compo
 `kill $(cat .work/run/*.pid)`. Local demo credentials only; nothing here is meant to face a network.
 
 ## How it works
+
+![Diagram: a Markdown component on the Superset dashboard page opens the agent's /embed/chat page in an iframe; the agent finds the dashboard description in its context and queries the database](docs/architecture.png)
+
+On the demo stack, asked why revenue almost doubled in Q4 2003, the agent finds the chart in the
+dashboard description, runs the SQL and corrects the premise: revenue grew 2.86 times.
+
+![In the chat panel the user asks why revenue jumped in Q4 2003; the agent runs SQL queries and answers with numbers](docs/dock-revenue.gif)
 
 ```
 superset/   docker compose (Postgres + Superset 6.1.0), superset_config.py, dock tile, dock.css,
