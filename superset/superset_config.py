@@ -17,7 +17,7 @@ HTML_SANITIZATION = True
 HTML_SANITIZATION_SCHEMA_EXTENSIONS = {
     "tagNames": ["iframe"],
     "attributes": {
-        "iframe": ["src", "width", "height", "frameborder", "style", "allow", "sandbox"],
+        "iframe": ["src", "width", "height", "frameborder", "allow", "sandbox"],
     },
 }
 
